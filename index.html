@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Haircut Moon</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f5f5; color: #1a1a1a; min-height: 100vh; }
+
+    .app { max-width: 480px; margin: 0 auto; padding: 16px; }
+
+    .hero { background: #fff; border-radius: 16px; border: 1px solid #e5e5e5; padding: 20px; margin-bottom: 12px; display: flex; align-items: center; gap: 16px; }
+    .moon-circle { width: 70px; height: 70px; border-radius: 50%; border: 1px solid #e5e5e5; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden; }
+    .hero-info { flex: 1; }
+    .hero-title { font-size: 13px; color: #888; margin-bottom: 4px; }
+    .hero-days { font-size: 38px; font-weight: 600; color: #1a1a1a; line-height: 1; }
+    .hero-sub { font-size: 13px; color: #888; margin-top: 4px; }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .stat-card { background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; padding: 14px 16px; }
+    .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+    .stat-value { font-size: 22px; font-weight: 600; color: #1a1a1a; }
+    .stat-unit { font-size: 12px; color: #aaa; margin-left: 2px; }
+
+    .tabs { display: flex; background: #fff; border-radius: 12px; border: 1px solid #e5e5e5; overflow: hidden; margin-bottom: 12px; }
+    .tab { flex: 1; padding: 14px 8px; font-size: 13px; font-weight: 500; cursor: pointer; background: none; border: none; color: #888; touch-action: manipulation; }
+    .tab.active { background: #f5f5f5; color: #1a1a1a; }
+    .tab:not(:last-child) { border-right: 1px solid #e5e5e5; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .add-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 16px; }
+    .add-card label { font-size: 12px; color: #888; display: block; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .add-card input[type="date"] { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 10px; background: #f9f9f9; color: #1a1a1a; margin-bottom: 10px; }
+    .moon-preview { font-size: 14px; color: #854F0B; background: #FAEEDA; padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; display: inline-block; }
+    .btn-add { width: 100%; background: #1a1a1a; color: #fff; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 500; cursor: pointer; touch-action: manipulation; }
+    .btn-add:active { opacity: 0.8; }
+
+    .history-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; overflow: hidden; }
+    .history-row { display: grid; grid-template-columns: 1fr auto auto auto; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid #f0f0f0; }
+    .history-row:last-child { border-bottom: none; }
+    .history-row.header { font-size: 11px; color: #aaa; text-transform: uppercase; letter-spacing: 0.05em; background: #fafafa; padding: 10px 16px; }
+    .date-label { font-size: 15px; color: #1a1a1a; }
+    .moon-pct { font-size: 13px; font-weight: 500; color: #854F0B; white-space: nowrap; }
+    .interval { font-size: 13px; color: #888; text-align: right; white-space: nowrap; }
+    .interval span { font-weight: 600; color: #1a1a1a; }
+    .btn-edit { background: none; border: none; cursor: pointer; padding: 8px; color: #bbb; display: flex; align-items: center; justify-content: center; border-radius: 8px; min-width: 36px; min-height: 36px; touch-action: manipulation; }
+    .btn-edit:active { background: #f0f0f0; }
+
+    .corr-card { background: #fff; border: 1px solid #e5e5e5; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .corr-title { font-size: 13px; color: #888; margin-bottom: 14px; }
+    .bar-row { display: grid; grid-template-columns: 72px 1fr 40px; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .bar-label { font-size: 12px; color: #888; text-align: right; line-height: 1.3; }
+    .bar-track { background: #f5f5f5; border-radius: 6px; height: 26px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 6px; display: flex; align-items: center; padding-left: 8px; font-size: 11px; font-weight: 500; }
+    .bar-val { font-size: 13px; font-weight: 600; color: #1a1a1a; }
+
+    .suggestion-card { background: #EAF3DE; border: 1px solid #C0DD97; border-radius: 16px; padding: 16px; margin-bottom: 12px; }
+    .suggestion-title { font-size: 14px; color: #27500A; margin-bottom: 10px; font-weight: 600; }
+    .window-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+    .window-card { background: #fff; border: 1px solid #C0DD97; border-radius: 10px; padding: 12px; }
+    .window-label { font-size: 11px; color: #3B6D11; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .window-dates { font-size: 13px; font-weight: 600; color: #27500A; line-height: 1.4; }
+    .window-moon { font-size: 12px; color: #3B6D11; margin-top: 4px; }
+    .ideal-badge { display: inline-block; background: #27500A; color: #EAF3DE; font-size: 10px; padding: 2px 6px; border-radius: 6px; margin-left: 4px; vertical-align: middle; }
+
+    .scatter-label { font-size: 11px; color: #aaa; text-align: center; margin-top: 6px; }
+
+    .loading { text-align: center; padding: 40px; color: #888; font-size: 15px; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: flex-end; justify-content: center; z-index: 100; padding: 16px; }
+    .modal { background: #fff; border-radius: 20px; padding: 24px; width: 100%; max-width: 480px; }
+    .modal-title { font-size: 17px; font-weight: 600; color: #1a1a1a; margin-bottom: 16px; }
+    .modal-field { margin-bottom: 14px; }
+    .modal-field label { font-size: 12px; color: #888; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.04em; }
+    .modal-field input[type="date"] { width: 100%; font-size: 16px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 10px; background: #f9f9f9; color: #1a1a1a; }
+    .modal-moon { font-size: 14px; color: #854F0B; background: #FAEEDA; padding: 8px 12px; border-radius: 8px; margin-bottom: 16px; display: inline-block; }
+    .modal-actions { display: flex; gap: 10px; margin-bottom: 12px; }
+    .btn-cancel { flex: 1; background: #f5f5f5; border: none; border-radius: 10px; padding: 14px; font-size: 16px; cursor: pointer; color: #888; touch-action: manipulation; }
+    .btn-save { flex: 2; background: #1a1a1a; border: none; border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 500; cursor: pointer; color: #fff; touch-action: manipulation; }
+    .btn-save:active { opacity: 0.8; }
+    .btn-delete { width: 100%; background: none; border: 1px solid #ffcccc; border-radius: 10px; padding: 14px; font-size: 16px; cursor: pointer; color: #cc3333; touch-action: manipulation; }
+    .btn-delete:active { background: #fff0f0; }
+    .modal-sep { border: none; border-top: 1px solid #f0f0f0; margin: 12px 0; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="hero">
+    <div class="moon-circle">
+      <svg width="48" height="48" viewBox="0 0 48 48" id="moonViz"></svg>
+    </div>
+    <div class="hero-info">
+      <div class="hero-title">depuis la dernière coupe</div>
+      <div class="hero-days" id="daysSince">—</div>
+      <div class="hero-sub" id="lastCutDate">chargement...</div>
+    </div>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-label">lune aujourd'hui</div>
+      <div class="stat-value" id="moonToday">—<span class="stat-unit">%</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">durée moyenne</div>
+      <div class="stat-value" id="avgInterval">—<span class="stat-unit">j</span></div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="showPanel('historique', this)">Historique</button>
+    <button class="tab" onclick="showPanel('analyse', this)">Analyse</button>
+    <button class="tab" onclick="showPanel('ajouter', this)">+ Ajouter</button>
+  </div>
+
+  <div id="panel-ajouter" class="panel">
+    <div class="add-card">
+      <label>date de la coupe</label>
+      <input type="date" id="cutDate" />
+      <div style="margin: 10px 0;">
+        <div class="moon-preview" id="formMoonBadge">—</div>
+      </div>
+      <button class="btn-add" onclick="addCut()">Enregistrer la coupe</button>
+    </div>
+  </div>
+
+  <div id="panel-historique" class="panel active">
+    <div class="history-card">
+      <div class="history-row header">
+        <span>date</span><span>lune</span><span>durée</span><span></span>
+      </div>
+      <div id="historyList"><div class="loading">Chargement...</div></div>
+    </div>
+  </div>
+
+  <div id="panel-analyse" class="panel">
+    <div id="suggestionBox"></div>
+    <div class="corr-card">
+      <div class="corr-title">durée moyenne par phase lunaire</div>
+      <div id="barChart"></div>
+    </div>
+    <div class="corr-card">
+      <div class="corr-title">% lune vs durée de la coupe</div>
+      <canvas id="scatterCanvas" width="440" height="200" style="width:100%;height:auto;"></canvas>
+      <div class="scatter-label">% d'illumination au moment de la coupe</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay" style="display:none;">
+  <div class="modal">
+    <div class="modal-title">modifier la coupe</div>
+    <div class="modal-field">
+      <label>date</label>
+      <input type="date" id="editDate" oninput="updateEditMoon()" onchange="updateEditMoon()" />
+    </div>
+    <div class="modal-moon" id="editMoonBadge">—</div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Annuler</button>
+      <button class="btn-save" onclick="saveEdit()">Enregistrer</button>
+    </div>
+    <hr class="modal-sep">
+    <button class="btn-delete" onclick="deleteCut()">Supprimer cette coupe</button>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, getDocs, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDDzARNKteM_geOgJIAUJXJjwBi3-dQoPg",
+    authDomain: "haircut-moon.firebaseapp.com",
+    projectId: "haircut-moon",
+    storageBucket: "haircut-moon.firebasestorage.app",
+    messagingSenderId: "818451721889",
+    appId: "1:818451721889:web:82d1153d208b6e29914ae0"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  // ── Utilitaires lune ──────────────────────────────────────
+  function getMoonIllumination(date) {
+    const known = new Date(Date.UTC(2000, 0, 6, 18, 14, 0));
+    const synodicMonth = 29.530588853;
+    const diff = (date - known) / (1000 * 60 * 60 * 24);
+    const phase = ((diff / synodicMonth) % 1 + 1) % 1;
+    const pct = Math.round((1 - Math.cos(phase * 2 * Math.PI)) / 2 * 100);
+    return { pct, phase };
+  }
+
+  function moonEmoji(phase) {
+    if (phase < 0.0625 || phase >= 0.9375) return '🌑';
+    if (phase < 0.1875) return '🌒';
+    if (phase < 0.3125) return '🌓';
+    if (phase < 0.4375) return '🌔';
+    if (phase < 0.5625) return '🌕';
+    if (phase < 0.6875) return '🌖';
+    if (phase < 0.8125) return '🌗';
+    return '🌘';
+  }
+
+  function drawMoon(phase) {
+    const svg = document.getElementById('moonViz');
+    const cx = 24, cy = 24, r = 22;
+    const isWaxing = phase < 0.5;
+    const ellipseRx = Math.abs(Math.cos(phase * 2 * Math.PI)) * r;
+    const dark = '#2C2C2A', light = '#FAC775';
+    svg.innerHTML = `<defs>
+      <clipPath id="cl"><rect x="2" y="2" width="22" height="44"/></clipPath>
+      <clipPath id="cr"><rect x="24" y="2" width="22" height="44"/></clipPath>
+    </defs>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${isWaxing?dark:light}" clip-path="url(#cl)"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="${isWaxing?light:dark}" clip-path="url(#cr)"/>
+    <ellipse cx="${cx}" cy="${cy}" rx="${Math.max(0.5,ellipseRx)}" ry="${r}" fill="${isWaxing?dark:light}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#e5e5e5" stroke-width="1"/>`;
+  }
+
+  // ── Utilitaires dates ─────────────────────────────────────
+  function toLocalDateStr(d) {
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function formatDate(s) { const [y,m,d]=s.split('-'); return `${d}/${m}/${y}`; }
+  function dateFromStr(s) { return new Date(s+'T12:00:00'); }
+  function addDays(date, n) { const d=new Date(date); d.setDate(d.getDate()+n); return d; }
+
+  const today = toLocalDateStr(new Date());
+  let cuts = []; // [{id, date}]
+  let editingId = null;
+
+  // ── Firebase ──────────────────────────────────────────────
+  async function loadCuts() {
+    const q = query(collection(db, 'cuts'), orderBy('date'));
+    const snap = await getDocs(q);
+    cuts = snap.docs.map(d => ({ id: d.id, date: d.data().date }));
+    render();
+  }
+
+  async function addCut() {
+    const val = document.getElementById('cutDate').value;
+    if (!val) return;
+    if (cuts.find(c => c.date === val)) { alert('Cette date existe déjà !'); return; }
+    const { pct, phase } = getMoonIllumination(dateFromStr(val));
+    await addDoc(collection(db, 'cuts'), { date: val, moonPct: pct, moonPhase: phase });
+    await loadCuts();
+    showPanel('historique', document.querySelectorAll('.tab')[0]);
+  }
+
+  async function saveEdit() {
+    const val = document.getElementById('editDate').value;
+    if (!val || !editingId) return;
+    const { pct, phase } = getMoonIllumination(dateFromStr(val));
+    await updateDoc(doc(db, 'cuts', editingId), { date: val, moonPct: pct, moonPhase: phase });
+    closeModal();
+    await loadCuts();
+  }
+
+  async function deleteCut() {
+    if (!editingId) return;
+    await deleteDoc(doc(db, 'cuts', editingId));
+    closeModal();
+    await loadCuts();
+  }
+
+  // ── UI ────────────────────────────────────────────────────
+  function showPanel(name, el) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('panel-'+name).classList.add('active');
+    el.classList.add('active');
+    if (name === 'analyse') setTimeout(drawScatter, 50);
+  }
+
+  function updateFormMoon() {
+    const val = document.getElementById('cutDate').value;
+    if (!val) return;
+    const {pct,phase} = getMoonIllumination(dateFromStr(val));
+    document.getElementById('formMoonBadge').textContent = `${moonEmoji(phase)} ${pct}%`;
+  }
+
+  function openModal(id) {
+    editingId = id;
+    const cut = cuts.find(c => c.id === id);
+    document.getElementById('editDate').value = cut.date;
+    updateEditMoon();
+    document.getElementById('modalOverlay').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modalOverlay').style.display = 'none';
+    editingId = null;
+  }
+
+  function updateEditMoon() {
+    const val = document.getElementById('editDate').value;
+    if (!val) return;
+    const {pct,phase} = getMoonIllumination(dateFromStr(val));
+    document.getElementById('editMoonBadge').textContent = `${moonEmoji(phase)} ${pct}%`;
+  }
+
+  function getIntervals() {
+    const res = [];
+    for (let i = 0; i < cuts.length-1; i++) {
+      const {pct,phase} = getMoonIllumination(dateFromStr(cuts[i].date));
+      const days = Math.round((dateFromStr(cuts[i+1].date)-dateFromStr(cuts[i].date))/(1000*60*60*24));
+      res.push({pct,phase,days});
+    }
+    return res;
+  }
+
+  function findNextWindows(bestMin, bestMax) {
+    const todayDate = dateFromStr(today);
+    const windows = [];
+    let inWindow = false, windowStart = null;
+    for (let i = 1; i <= 90; i++) {
+      const d = addDays(todayDate, i);
+      const {pct} = getMoonIllumination(d);
+      const inRange = pct >= bestMin && pct <= bestMax;
+      if (inRange && !inWindow) { inWindow=true; windowStart=d; }
+      if (!inRange && inWindow) {
+        const windowEnd = addDays(d,-1);
+        const midDate = addDays(windowStart, Math.round((windowEnd-windowStart)/(1000*60*60*24)/2));
+        const {pct:midPct,phase:midPhase} = getMoonIllumination(midDate);
+        windows.push({ start:toLocalDateStr(windowStart), end:toLocalDateStr(windowEnd), midPct, midPhase });
+        inWindow=false;
+        if (windows.length >= 2) break;
+      }
+    }
+    return windows;
+  }
+
+  function drawBarChart(intervals) {
+    const buckets = [
+      {label:'0–25%',min:0,max:25},
+      {label:'25–50%',min:25,max:50},
+      {label:'50–75%',min:50,max:75},
+      {label:'75–100%',min:75,max:101},
+    ];
+    buckets.forEach(b => {
+      const items = intervals.filter(x => x.pct>=b.min && x.pct<b.max);
+      b.avg = items.length>0 ? Math.round(items.reduce((s,x)=>s+x.days,0)/items.length) : null;
+    });
+    const valid = buckets.filter(b=>b.avg!==null);
+    const maxAvg = Math.max(...valid.map(b=>b.avg));
+    const best = valid.reduce((a,b)=>b.avg>a.avg?b:a, valid[0]);
+    document.getElementById('barChart').innerHTML = buckets.map(b => {
+      if (!b.avg) return `<div class="bar-row"><div class="bar-label">${b.label}</div><div class="bar-track"><div class="bar-fill" style="width:0%;background:#eee;"></div></div><div class="bar-val" style="color:#ccc">—</div></div>`;
+      const w = Math.round((b.avg/maxAvg)*100);
+      const isBest = b===best;
+      return `<div class="bar-row">
+        <div class="bar-label">${b.label}${isBest?'<br><span style="font-size:10px;color:#3B6D11;">★ optimal</span>':''}</div>
+        <div class="bar-track"><div class="bar-fill" style="width:${w}%;background:${isBest?'#639922':'#FAC775'};"></div></div>
+        <div class="bar-val">${b.avg}<span style="font-size:10px;color:#aaa"> j</span></div></div>`;
+    }).join('');
+    return best;
+  }
+
+  function buildSuggestion(best) {
+    const windows = findNextWindows(best.min, best.max===101?100:best.max);
+    let html = `<div class="suggestion-card">
+      <div class="suggestion-title">💡 prochaine fenêtre idéale</div>
+      <div style="font-size:13px;color:#3B6D11;margin-bottom:10px;">
+        Tes coupes tiennent en moyenne <strong>${best.avg} jours</strong> avec une lune entre ${best.min}% et ${best.min===0?25:best.max===101?100:best.max}%.
+      </div>`;
+    if (windows.length===0) {
+      html += `<div style="font-size:13px;color:#3B6D11;">Aucune fenêtre trouvée dans les 90 prochains jours.</div>`;
+    } else {
+      html += `<div class="window-grid">`;
+      windows.forEach((w,i) => {
+        html += `<div class="window-card">
+          <div class="window-label">${i===0?'prochaine <span class="ideal-badge">idéal</span>':'fenêtre suivante'}</div>
+          <div class="window-dates">${formatDate(w.start)}<br>→ ${formatDate(w.end)}</div>
+          <div class="window-moon">${moonEmoji(w.midPhase)} ~${w.midPct}%</div>
+        </div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+    document.getElementById('suggestionBox').innerHTML = html;
+  }
+
+  function drawScatter() {
+    const canvas = document.getElementById('scatterCanvas');
+    const ctx = canvas.getContext('2d');
+    const W=canvas.width, H=canvas.height;
+    const pad={left:36,right:16,top:16,bottom:28};
+    ctx.clearRect(0,0,W,H);
+    const intervals = getIntervals();
+    if (!intervals.length) return;
+    const maxDays = Math.max(...intervals.map(x=>x.days))+10;
+    const gridColor='rgba(0,0,0,0.07)', textColor='rgba(0,0,0,0.4)';
+    ctx.font='11px sans-serif';
+    for(let v=0;v<=100;v+=25){
+      const x=pad.left+(v/100)*(W-pad.left-pad.right);
+      ctx.strokeStyle=gridColor; ctx.lineWidth=0.5;
+      ctx.beginPath(); ctx.moveTo(x,pad.top); ctx.lineTo(x,H-pad.bottom); ctx.stroke();
+      ctx.fillStyle=textColor; ctx.textAlign='center';
+      ctx.fillText(v+'%',x,H-pad.bottom+14);
+    }
+    for(let d=0;d<=maxDays;d+=15){
+      const y=H-pad.bottom-(d/maxDays)*(H-pad.top-pad.bottom);
+      ctx.strokeStyle=gridColor; ctx.lineWidth=0.5;
+      ctx.beginPath(); ctx.moveTo(pad.left,y); ctx.lineTo(W-pad.right,y); ctx.stroke();
+      ctx.fillStyle=textColor; ctx.textAlign='right';
+      ctx.fillText(d,pad.left-4,y+4);
+    }
+    const n=intervals.length;
+    const sumX=intervals.reduce((s,p)=>s+p.pct,0);
+    const sumY=intervals.reduce((s,p)=>s+p.days,0);
+    const sumXY=intervals.reduce((s,p)=>s+p.pct*p.days,0);
+    const sumX2=intervals.reduce((s,p)=>s+p.pct*p.pct,0);
+    const slope=(n*sumXY-sumX*sumY)/(n*sumX2-sumX*sumX);
+    const intercept=(sumY-slope*sumX)/n;
+    ctx.strokeStyle='rgba(99,153,34,0.4)'; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+    ctx.beginPath();
+    ctx.moveTo(pad.left, H-pad.bottom-(intercept/maxDays)*(H-pad.top-pad.bottom));
+    ctx.lineTo(W-pad.right, H-pad.bottom-((slope*100+intercept)/maxDays)*(H-pad.top-pad.bottom));
+    ctx.stroke(); ctx.setLineDash([]);
+    intervals.forEach(p=>{
+      const x=pad.left+(p.pct/100)*(W-pad.left-pad.right);
+      const y=H-pad.bottom-(p.days/maxDays)*(H-pad.top-pad.bottom);
+      ctx.beginPath(); ctx.arc(x,y,6,0,Math.PI*2);
+      ctx.fillStyle='#EF9F27'; ctx.fill();
+      ctx.strokeStyle='#854F0B'; ctx.lineWidth=1.5; ctx.stroke();
+    });
+  }
+
+  function render() {
+    const todayMoon = getMoonIllumination(dateFromStr(today));
+    document.getElementById('moonToday').innerHTML=`${todayMoon.pct}<span class="stat-unit">%</span>`;
+    drawMoon(todayMoon.phase);
+    updateFormMoon();
+
+    if (cuts.length>0) {
+      const last=cuts[cuts.length-1];
+      const diff=Math.round((dateFromStr(today)-dateFromStr(last.date))/(1000*60*60*24));
+      document.getElementById('daysSince').textContent=diff===0?"aujourd'hui":`${diff} j`;
+      document.getElementById('lastCutDate').textContent=`coupe du ${formatDate(last.date)}`;
+    } else {
+      document.getElementById('daysSince').textContent='—';
+      document.getElementById('lastCutDate').textContent='aucune coupe enregistrée';
+    }
+
+    if (cuts.length>1) {
+      let total=0;
+      for(let i=1;i<cuts.length;i++) total+=Math.round((dateFromStr(cuts[i].date)-dateFromStr(cuts[i-1].date))/(1000*60*60*24));
+      document.getElementById('avgInterval').innerHTML=`${Math.round(total/(cuts.length-1))}<span class="stat-unit">j</span>`;
+    }
+
+    const list=document.getElementById('historyList');
+    list.innerHTML='';
+    if(cuts.length===0){
+      list.innerHTML='<div class="loading">Aucune coupe enregistrée</div>';
+      return;
+    }
+    [...cuts].reverse().forEach(cut=>{
+      const {pct,phase}=getMoonIllumination(dateFromStr(cut.date));
+      const origIdx=cuts.findIndex(c=>c.id===cut.id);
+      let interval='—';
+      if(origIdx>0){
+        const d=Math.round((dateFromStr(cut.date)-dateFromStr(cuts[origIdx-1].date))/(1000*60*60*24));
+        interval=`<span>${d}</span> j`;
+      }
+      const row=document.createElement('div');
+      row.className='history-row';
+      row.innerHTML=`
+        <div class="date-label">${formatDate(cut.date)}</div>
+        <div class="moon-pct">${moonEmoji(phase)} ${pct}%</div>
+        <div class="interval">${interval}</div>
+        <button class="btn-edit" onclick="window._openModal('${cut.id}')">
+          <svg width="18" height="18" viewBox="0 0 14 14" fill="none">
+            <path d="M9.5 2L12 4.5L4.5 12H2V9.5L9.5 2Z" stroke="#bbb" stroke-width="1.2" stroke-linejoin="round" fill="none"/>
+            <path d="M8 3.5L10.5 6" stroke="#bbb" stroke-width="1.2"/>
+          </svg>
+        </button>`;
+      list.appendChild(row);
+    });
+
+    const intervals=getIntervals();
+    if(intervals.length>1){
+      const best=drawBarChart(intervals);
+      buildSuggestion(best);
+    }
+  }
+
+  // Exposer les fonctions au HTML
+  window._openModal = openModal;
+  window.closeModal = closeModal;
+  window.saveEdit = saveEdit;
+  window.deleteCut = deleteCut;
+  window.updateEditMoon = updateEditMoon;
+  window.showPanel = showPanel;
+  window.addCut = addCut;
+  window.updateFormMoon = updateFormMoon;
+
+  document.getElementById('modalOverlay').addEventListener('click', function(e){ if(e.target===this) closeModal(); });
+  document.getElementById('cutDate').value = today;
+  document.getElementById('cutDate').addEventListener('change', updateFormMoon);
+  document.getElementById('cutDate').addEventListener('input', updateFormMoon);
+  updateFormMoon();
+
+  loadCuts();
+</script>
+</body>
+</html>
